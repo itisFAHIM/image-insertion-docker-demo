@@ -1,0 +1,27 @@
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    container_name: blue-waf-shield
+    ports:
+      - "8080:80"
+    environment:
+      - PARANOIA=1
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+      - BACKEND=http://vulnerable-app:8000
+    depends_on:
+      - vulnerable-app
+    networks:
+      - lab-network
+
+  vulnerable-app:
+    build: ./app
+    container_name: vulnerable-target
+    expose:
+      - "8000"
+    networks:
+      - lab-network
+
+networks:
+  lab-network:
+    driver: bridge
